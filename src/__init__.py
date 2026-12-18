@@ -1,0 +1,1 @@
+"""PaperCritic MAS core package."""
