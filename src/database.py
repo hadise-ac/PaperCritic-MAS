@@ -1,3 +1,6 @@
+# فایل database.py - مدیریت پایگاه داده SQLite برای ذخیره نتایج ارزیابی
+# این فایل مسئول ساخت جدول، ثبت رکوردها و خواندن تاریخچه اجراهاست
+
 from __future__ import annotations
 
 import json
@@ -7,6 +10,8 @@ from datetime import datetime
 from typing import Any
 
 
+# دریافت مسیر پایگاه داده از متغیر محیطی یا مقدار پیش‌فرض
+# اگر پوشه والد وجود نداشته باشد، آن را می‌سازد
 def get_db_path() -> str:
     path = os.getenv("SQLITE_DB_PATH", "data/evaluations.db")
     parent = os.path.dirname(path)
@@ -15,6 +20,8 @@ def get_db_path() -> str:
     return path
 
 
+# ساخت پایگاه داده و جدول evaluation_runs اگر وجود نداشته باشد
+# این تابع idempotent است - یعنی چند بار فراخوانی آن مشکلی ایجاد نمی‌کند
 def init_db(db_path: str | None = None) -> str:
     path = db_path or get_db_path()
     parent = os.path.dirname(path)
@@ -46,6 +53,9 @@ def init_db(db_path: str | None = None) -> str:
     return path
 
 
+# ثبت یک رکورد جدید از اجرای سامانه در پایگاه داده
+# تمام اطلاعات مربوط به یک اجرا (امتیازها، مدت زمان، رویدادها و...) ذخیره می‌شود
+# مقدار برگشتی، id رکورد جدید است
 def save_run_record(record: dict[str, Any], db_path: str | None = None) -> int:
     path = init_db(db_path)
     with sqlite3.connect(path) as conn:
@@ -78,9 +88,13 @@ def save_run_record(record: dict[str, Any], db_path: str | None = None) -> int:
         return int(cur.lastrowid)
 
 
+# خواندن آخرین اجراهای ثبت‌شده از پایگاه داده
+# به صورت پیش‌فرض 20 رکورد آخر را برمی‌گرداند (جدیدترین اول)
+# این تابع در رابط کاربری Streamlit برای نمایش تاریخچه استفاده می‌شود
 def fetch_recent_runs(limit: int = 20, db_path: str | None = None) -> list[dict[str, Any]]:
     path = init_db(db_path)
     with sqlite3.connect(path) as conn:
+        # استفاده از row_factory برای تبدیل خودکار ردیف‌ها به دیکشنری
         conn.row_factory = sqlite3.Row
         rows = conn.execute(
             """
