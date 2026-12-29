@@ -65,35 +65,27 @@ def _simple_chunk_text(raw_text: str, chunk_size: int = 1000, chunk_overlap: int
         return chunks or [text]
 
 
-# بارگذاری مدل Embedding با کش کردن برای جلوگیری از بارگذاری مکرر
-# از lru_cache استفاده می‌کنیم تا هر مدل فقط یک بار بارگذاری شود
-@lru_cache(maxsize=2)
+# بارگذاری مدل Embedding از Ollama با کش کردن برای جلوگیری از بارگذاری مکرر
+# از lru_cache استفاده می‌کنیم تا مدل فقط یک بار بارگذاری شود
+@lru_cache(maxsize=1)
 def _load_embeddings(provider: str, model_name: str):
+    """بارگذاری مدل Embedding از Ollama (محلی)"""
     provider = provider.lower().strip()
-    # اگر Ollama انتخاب شده باشد
-    if provider == "ollama":
-        from langchain_ollama import OllamaEmbeddings
-        return OllamaEmbeddings(model=model_name, base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
-    # اگر Gemini انتخاب شده باشد
-    if provider == "gemini":
-        from langchain_google_genai import GoogleGenerativeAIEmbeddings
-        return GoogleGenerativeAIEmbeddings(model=model_name, google_api_key=os.getenv("GOOGLE_API_KEY"))
-    # پیش‌فرض: HuggingFace
-    from langchain_huggingface import HuggingFaceEmbeddings
-    return HuggingFaceEmbeddings(model_name=model_name)
+    
+    # فقط Ollama پشتیبانی می‌شود
+    if provider != "ollama":
+        raise ValueError(f"ارائه‌دهنده '{provider}' پشتیبانی نمی‌شود. فقط 'ollama' در دسترس است.")
+    
+    from langchain_ollama import OllamaEmbeddings
+    return OllamaEmbeddings(model=model_name, base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"))
 
 
-# دریافت مدل Embedding بر اساس پیکربندی فعلی
-# این تابع تعیین می‌کند کدام provider و model استفاده شود
+# دریافت مدل Embedding از Ollama
+# این تابع مدل nomic-embed-text را از Ollama بارگذاری می‌کند
 def get_embeddings():
-    provider = os.getenv("EMBEDDING_PROVIDER", "huggingface").lower().strip()
-    if provider == "ollama":
-        model_name = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
-    elif provider == "gemini":
-        model_name = os.getenv("GEMINI_EMBED_MODEL", "text-embedding-004")
-    else:
-        model_name = os.getenv("HF_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
-    return _load_embeddings(provider, model_name)
+    """دریافت مدل Embedding از Ollama"""
+    model_name = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
+    return _load_embeddings("ollama", model_name)
 
 
 # استخراج متن از فایل PDF با استفاده از PyPDF

@@ -33,27 +33,22 @@ class CriticDecision(BaseModel):
 
 # بررسی اینکه آیا در حالت Mock هستیم یا نه
 def _is_mock(state: PaperState) -> bool:
-    return (state.get("llm_provider") or os.getenv("LLM_PROVIDER", "gemini")).lower().strip() == "mock"
+    return (state.get("llm_provider") or os.getenv("LLM_PROVIDER", "ollama")).lower().strip() == "mock"
 
 
-# دریافت مدل زبانی بر اساس پیکربندی
+# دریافت مدل زبانی از Ollama (محلی)
 def get_llm(provider: str | None = None, model_name: str | None = None, temperature: float = 0.2):
-    chosen = (provider or os.getenv("LLM_PROVIDER", "gemini")).lower().strip()
+    """دریافت مدل زبانی از Ollama (محلی)"""
+    chosen = (provider or os.getenv("LLM_PROVIDER", "ollama")).lower().strip()
     
-    # اگر Ollama انتخاب شده باشد
-    if chosen == "ollama":
-        from langchain_ollama import ChatOllama
-        return ChatOllama(
-            model=model_name or os.getenv("OLLAMA_MODEL", "qwen2.5:7b"),
-            base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
-            temperature=temperature,
-        )
+    # فقط Ollama پشتیبانی می‌شود
+    if chosen != "ollama":
+        raise ValueError(f"ارائه‌دهنده '{chosen}' پشتیبانی نمی‌شود. فقط 'ollama' در دسترس است.")
     
-    # در غیر این صورت از Gemini استفاده می‌کنیم
-    from langchain_google_genai import ChatGoogleGenerativeAI
-    return ChatGoogleGenerativeAI(
-        model=model_name or os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-        google_api_key=os.getenv("GOOGLE_API_KEY"),
+    from langchain_ollama import ChatOllama
+    return ChatOllama(
+        model=model_name or os.getenv("OLLAMA_MODEL", "qwen2.5:7b"),
+        base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
         temperature=temperature,
     )
 
@@ -417,7 +412,7 @@ def writer_node(state: PaperState) -> dict[str, Any]:
         "record_json": json.dumps({
             "source_name": state.get("source_name", "manual"),
             "paper_title": state.get("paper_title", "Untitled"),
-            "llm_provider": state.get("llm_provider", "gemini"),
+            "llm_provider": state.get("llm_provider", "ollama"),  # تغییر از gemini به ollama
             "llm_model": state.get("llm_model", ""),
             "iterations": int(state.get("iteration", 1)),
             "papers_found": len(papers),

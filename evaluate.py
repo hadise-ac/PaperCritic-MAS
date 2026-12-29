@@ -35,13 +35,15 @@ SCENARIO_TEXTS = [
 def main():
     # تعریف آرگومان‌های خط فرمان برای انعطاف‌پذیری در اجرا
     parser = argparse.ArgumentParser()
-    parser.add_argument("--provider", default=os.getenv("LLM_PROVIDER", "mock"))
+    parser.add_argument("--provider", default=os.getenv("LLM_PROVIDER", "ollama"),
+                        choices=["ollama", "mock"],
+                        help="ارائه‌دهنده مدل زبانی (فقط ollama و mock پشتیبانی می‌شوند)")
     parser.add_argument("--model", default="")
     parser.add_argument("--max-iterations", type=int, default=2)
     args = parser.parse_args()
     
-    # تعیین مدل بر اساس ارائه‌دهنده انتخاب‌شده
-    model = args.model or ("gemini-2.5-flash" if args.provider == "gemini" else ("qwen2.5:7b" if args.provider == "ollama" else "mock-v2"))
+    # تعیین مدل بر اساس ارائه‌دهنده انتخاب‌شده (فقط ollama و mock)
+    model = args.model or ("qwen2.5:7b" if args.provider == "ollama" else "mock-v2")
 
     # بررسی اینکه آیا فایل‌های PDF نمونه در پوشه sample_papers وجود دارند یا نه
     sample_dir = BASE_DIR / "sample_papers"

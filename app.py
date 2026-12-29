@@ -50,12 +50,12 @@ st.title("PaperCritic MAS — سامانه چندعاملی بررسی، نقد 
 # سایدبار سمت چپ برای تنظیمات
 with st.sidebar:
     st.header("تنظیمات")
-    # لیست ارائه‌دهندگان مدل زبانی
-    providers = ["gemini", "ollama", "mock"]
-    default_p = os.getenv("LLM_PROVIDER", "gemini").lower()
+    # لیست ارائه‌دهندگان مدل زبانی (فقط ollama و mock)
+    providers = ["ollama", "mock"]
+    default_p = os.getenv("LLM_PROVIDER", "ollama").lower()
     provider = st.selectbox("ارائه‌دهنده LLM", providers, index=providers.index(default_p) if default_p in providers else 0)
     # انتخاب مدل پیش‌فرض بر اساس ارائه‌دهنده
-    default_m = os.getenv("GEMINI_MODEL", "gemini-2.5-flash") if provider == "gemini" else (os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if provider == "ollama" else "mock-v2")
+    default_m = os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if provider == "ollama" else "mock-v2"
     model_name = st.text_input("نام مدل", value=default_m)
     # اسلایدر برای تنظیم حداکثر تعداد دور بازبینی
     max_iter = st.slider("حداکثر دور بازبینی", 1, 3, 2)
@@ -67,14 +67,19 @@ c1, c2 = st.columns(2)
 with c1:
     uploaded = st.file_uploader("آپلود PDF مقاله", type=["pdf"])
 with c2:
-    chosen = st.selectbox("انتخاب سناریوی آماده", ["(دستی)"] + list(SCENARIOS.keys()))
+    chosen = st.selectbox("انتخاب سناریوی آماده", list(SCENARIOS.keys()), index=0)
 
 # کادر متن برای وارد کردن متن مقاله یا چکیده
-text_input = st.text_area("متن مقاله یا چکیده:", value=SCENARIOS.get(chosen, ""), height=150)
+# اگر PDF آپلود شده باشد، کادر متن نمایش داده نمی‌شود تا صفحه تمیز بماند
+if uploaded is not None:
+    st.caption(f"📄 متن از فایل PDF '{uploaded.name}' استخراج خواهد شد.")
+    text_input = ""
+else:
+    text_input = st.text_area("متن مقاله یا چکیده:", value=SCENARIOS.get(chosen, ""), height=150)
 
 # دکمه شروع اجرای سامانه
 if st.button("شروع اجرای سامانه چندعاملی", type="primary", use_container_width=True):
-    raw_text, page_count, src_name = "", 1, chosen if chosen != "(دستی)" else "manual"
+    raw_text, page_count, src_name = "", 1, chosen
     # اگر کاربر فایل PDF آپلود کرده باشد
     if uploaded is not None:
         src_name = uploaded.name
@@ -136,6 +141,24 @@ if res:
     t_rep, t_deb, t_tr, t_mer, t_db = st.tabs(["گزارش نهایی", "مناظره", "Trace اجرا", "Mermaid", "تاریخچه SQLite"])
     # تب گزارش نهایی
     with t_rep:
+        st.markdown("""
+        <style>
+        .stMarkdown {
+            direction: rtl !important;
+            text-align: right !important;
+        }
+        .stMarkdown h1, .stMarkdown h2, .stMarkdown h3 {
+            text-align: right !important;
+        }
+        .stMarkdown ol, .stMarkdown ul {
+            padding-right: 2rem !important;
+            padding-left: 0 !important;
+        }
+        .stMarkdown li {
+            text-align: right !important;
+        }
+        </style>
+        """, unsafe_allow_html=True)
         st.markdown(res.get("final_report", ""))
     # تب مناظره (نقد و دفاع)
     with t_deb:

@@ -61,7 +61,7 @@ START → [FAISS RAG Indexing] → Extractor → Researcher → Critic
 
 - **Python:** نسخه 3.10 یا بالاتر (3.11/3.12 نیز پشتیبانی می‌شود)
 - **سیستم‌عامل:** Windows، macOS یا Linux
-- **Ollama:** برای اجرای محلی مدل‌های زبانی (اختیاری اما توصیه‌شده)
+- **Ollama:** برای اجرای محلی مدل‌های زبانی
 - **حافظه RAM:** حداقل 8 گیگابایت (16 گیگابایت توصیه می‌شود)
 - **GPU:** اختیاری (برای سرعت بیشتر در پردازش محلی)
 
@@ -143,16 +143,6 @@ OLLAMA_EMBED_MODEL=nomic-embed-text
 SQLITE_DB_PATH=data/evaluations.db
 ```
 
-### پیکربندی جایگزین (Gemini API - ابری)
-
-```env
-LLM_PROVIDER=gemini
-GOOGLE_API_KEY=your_google_api_key_here
-GEMINI_MODEL=gemini-2.5-flash
-EMBEDDING_PROVIDER=gemini
-GEMINI_EMBED_MODEL=text-embedding-004
-```
-
 ### پیکربندی آزمایشی (Mock - بدون LLM)
 
 ```env
@@ -161,7 +151,7 @@ LLM_PROVIDER=mock
 
 ---
 
-## 🚀 نصب Ollama و مدل‌ها (برای حالت محلی)
+## 🚀 نصب Ollama و مدل‌ها
 
 ### نصب Ollama
 
@@ -224,9 +214,6 @@ run_demo.bat
 ```bash
 # ارزیابی با Ollama (پیش‌فرض)
 python evaluate.py --provider ollama --model qwen2.5:7b --max-iterations 2
-
-# ارزیابی با Gemini
-python evaluate.py --provider gemini --max-iterations 2
 
 # ارزیابی با حالت Mock
 python evaluate.py --provider mock --max-iterations 2
@@ -344,34 +331,12 @@ python -m streamlit run app.py
 1. Ollama را نصب کنید
 2. PowerShell را ببندید و دوباره باز کنید
 
-### خطای `403 Forbidden` (Gemini)
-
-- VPN روشن کنید
-- یا از Ollama (محلی) استفاده کنید
-
 ### خطای `no such host` در دانلود مدل Ollama
 
 - DNS را به `8.8.8.8` تغییر دهید
 - یا از VPN استفاده کنید
 
----
+### خطای `ValueError: ارائه‌دهنده '...' پشتیبانی نمی‌شود`
 
-## 📚 مستندات بیشتر
-
-- [گزارش فنی پروژه](docs/technical_report.pdf)
-- [راهنمای ارائه](docs/Demo_Script_FA.md)
-- [مستندات LangGraph](https://langchain-ai.github.io/langgraph/)
-- [مستندات Ollama](https://ollama.com)
-- [مستندات FAISS](https://faiss.ai)
-
----
-
-## 🤝 مشارکت
-
-این پروژه برای درس **سیستم‌های چندعاملی** طراحی شده است. برای مشارکت:
-
-1. Fork کردن مخزن
-2. ساخت Branch جدید (`git checkout -b feature/AmazingFeature`)
-3. Commit تغییرات (`git commit -m 'Add some AmazingFeature'`)
-4. Push به Branch (`git push origin feature/AmazingFeature`)
-5. باز کردن Pull Request
+- فقط `ollama` و `mock` پشتیبانی می‌شوند
+- فایل `.env` را بررسی کنید و `LLM_PROVIDER=ollama` را تنظیم کنید

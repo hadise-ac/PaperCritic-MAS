@@ -16,7 +16,7 @@ class PaperState(TypedDict, total=False):
     source_name: str  # نام منبع یا فایل ورودی
     page_count: int  # تعداد صفحات مقاله
     chunk_count: int  # تعداد قطعات متن بعد از تقسیم‌بندی
-    llm_provider: str  # نام ارائه‌دهنده مدل زبانی (مثل ollama یا gemini)
+    llm_provider: str  # نام ارائه‌دهنده مدل زبانی (ollama)
     llm_model: str  # نام مدل زبانی استفاده‌شده
     language: str  # زبان خروجی (fa برای فارسی، en برای انگلیسی)
     iteration: int  # شمارنده دور فعلی چرخه بازخورد

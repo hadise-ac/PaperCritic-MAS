@@ -71,7 +71,7 @@ def save_run_record(record: dict[str, Any], db_path: str | None = None) -> int:
                 datetime.now().isoformat(timespec="seconds"),
                 record.get("source_name", "manual_input"),
                 record.get("paper_title", "Untitled Paper"),
-                record.get("llm_provider", "gemini"),
+                record.get("llm_provider", "ollama"),  # تغییر از gemini به ollama
                 record.get("llm_model", ""),
                 int(record.get("iterations", 1)),
                 int(record.get("papers_found", 0)),
